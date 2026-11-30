@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Launcher for SCMB-Linux. gtk4-layer-shell must load before libwayland-client, so preload it.
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+for lib in /usr/lib64/libgtk4-layer-shell.so.0 /usr/lib/libgtk4-layer-shell.so.0 \
+           /usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0; do
+  if [ -e "$lib" ]; then export LD_PRELOAD="$lib${LD_PRELOAD:+:$LD_PRELOAD}"; break; fi
+done
+exec python3 "$HERE/scmb.py" "$@"
