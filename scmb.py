@@ -137,12 +137,22 @@ def place(win, x, y, w=None, h=None):
         win.set_size_request(int(w), int(h))
 
 
-def set_click_through(win, on):
+def set_click_through(win, on, keep=None):
+    """on=True makes the window click-through. `keep` is a widget that stays clickable
+    (the Unlock button), so a locked panel can always be unlocked with the mouse."""
     surf = win.get_surface()
     if surf is None:
         return
-    full = cairo.Region(cairo.RectangleInt(0, 0, 32767, 32767))
-    surf.set_input_region(cairo.Region() if on else full)
+    if not on:
+        surf.set_input_region(cairo.Region(cairo.RectangleInt(0, 0, 32767, 32767)))
+        return
+    region = cairo.Region()
+    if keep is not None:
+        ok, r = keep.compute_bounds(win)
+        if ok:
+            region = cairo.Region(cairo.RectangleInt(int(r.get_x()), int(r.get_y()),
+                                                     int(r.get_width()) + 1, int(r.get_height()) + 1))
+    surf.set_input_region(region)
 
 
 CSS = """
@@ -307,10 +317,10 @@ class App(Gtk.Application):
         row1.append(Gtk.Label(label="UI calibration layout:", hexpand=True, xalign=0))
         edit = Gtk.Button(label="🔓 Edit layout")
         edit.connect("clicked", lambda b: self.open_editor())
-        lock = Gtk.Button(label="🔒 Lock", tooltip_text="Make this panel click-through. Unlock with `scmb --toggle-lock`")
-        lock.connect("clicked", lambda b: self.toggle_lock())
+        self.lock_btn = Gtk.Button(label="🔒 Lock", tooltip_text="Make the panel click-through (this button stays clickable)")
+        self.lock_btn.connect("clicked", lambda b: self.toggle_lock())
         row1.append(edit)
-        row1.append(lock)
+        row1.append(self.lock_btn)
 
         row2 = Gtk.Box(spacing=6)
         row2.append(Gtk.Label(label="HUD font size:", xalign=0))
@@ -388,8 +398,12 @@ class App(Gtk.Application):
         if self.panel is None:
             return True
         self.locked = not self.locked
-        set_click_through(self.panel, self.locked)
+        if self.locked and self.minimised:
+            self.toggle_minimise()  # the Unlock button lives in the body; keep it on screen
+        self.lock_btn.set_label("🔓 Unlock" if self.locked else "🔒 Lock")
         (self.panel_box.add_css_class if self.locked else self.panel_box.remove_css_class)("locked")
+        # wait one frame so the button's new size is laid out before the input region is cut
+        GLib.idle_add(lambda: (set_click_through(self.panel, self.locked, self.lock_btn), False)[1])
         print(f"[SCMB] Panel {'locked (click-through)' if self.locked else 'unlocked'}")
         return True  # keep the signal handler
 
@@ -409,7 +423,7 @@ class App(Gtk.Application):
         self.overlay.set_visible(True)
         self.panel.set_visible(True)
         GLib.idle_add(lambda: (set_click_through(self.overlay, True),
-                               set_click_through(self.panel, self.locked), False)[2])
+                               set_click_through(self.panel, self.locked, self.lock_btn), False)[2])
 
     # ---------- capture + OCR loop (worker thread)
     def loop(self):

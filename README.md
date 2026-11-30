@@ -33,8 +33,8 @@ Optional: the original's font. Download **Electrolize** from Google Fonts and pu
 
 ### Lock the panel (the original's Left-Alt trick)
 Wayland doesn't let apps see your keys while the game has focus, so the hold-Left-Alt unlock can't work. Instead:
-- **🔒 Lock** makes the panel click-through and dims it.
-- To unlock it again, run `scmb --toggle-lock`. Easiest: **System Settings → Keyboard → Shortcuts → Add New → Command or Script**, command `~/scmb-linux/scmb --toggle-lock`, and give it a key.
+- **🔒 Lock** dims the panel and makes it click-through, except the button itself, which turns into **🔓 Unlock**. Click it to get the panel back.
+- Optional: unlock from a key with `scmb --toggle-lock`. **System Settings → Keyboard → Shortcuts → Add New → Command or Script**, command `~/scmb-linux/scmb --toggle-lock`, and give it a key.
 
 Quit with **✕ Quit** on the panel, or Ctrl+C in the terminal.
 
@@ -60,6 +60,7 @@ Small fixes on the way: UI updates now happen on the GUI thread, settings save n
 
 ## Tested
 - Fedora KDE Plasma (Wayland), Star Citizen in borderless windowed: ore readout works (30-11-2026, v0.1).
+- v0.1.2 fixes Lock leaving no way to unlock (reported by the tester); not yet re-tested.
 - Not tested: Hyprland, Sway, multiple monitors, display scaling.
 
 ## Known issues
