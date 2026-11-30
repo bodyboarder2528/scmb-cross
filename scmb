@@ -1,8 +1,22 @@
 #!/usr/bin/env bash
-# Launcher for SCMB-Linux. gtk4-layer-shell must load before libwayland-client, so preload it.
+# Launcher for SCMB-Linux. In Wayland mode gtk4-layer-shell must load before libwayland-client,
+# so preload it; X11 mode (--x11, or no Wayland session) doesn't need it.
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-for lib in /usr/lib64/libgtk4-layer-shell.so.0 /usr/lib/libgtk4-layer-shell.so.0 \
-           /usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0; do
-  if [ -e "$lib" ]; then export LD_PRELOAD="$lib${LD_PRELOAD:+:$LD_PRELOAD}"; break; fi
+want_wayland=0
+if [ -n "$WAYLAND_DISPLAY" ] || [ "$XDG_SESSION_TYPE" = "wayland" ]; then want_wayland=1; fi
+for a in "$@"; do
+  case "$a" in
+    --x11) want_wayland=0 ;;
+    --wayland) want_wayland=1 ;;
+  esac
 done
-exec python3 "$HERE/scmb.py" "$@"
+if [ "$want_wayland" = 1 ]; then
+  for lib in /usr/lib64/libgtk4-layer-shell.so.0 /usr/lib/libgtk4-layer-shell.so.0 \
+             /usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0; do
+    if [ -e "$lib" ]; then export LD_PRELOAD="$lib${LD_PRELOAD:+:$LD_PRELOAD}"; break; fi
+  done
+fi
+# Use the bundled virtual environment if there is one (it holds mss; see the README).
+PY=python3
+[ -x "$HERE/.venv/bin/python" ] && PY="$HERE/.venv/bin/python"
+exec "$PY" "$HERE/scmb.py" "$@"
