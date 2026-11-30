@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launcher for SCMB-Linux. In Wayland mode gtk4-layer-shell must load before libwayland-client,
+# Launcher for SCMB-Cross. In Wayland mode gtk4-layer-shell must load before libwayland-client,
 # so preload it; X11 mode (--x11, or no Wayland session) doesn't need it.
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 want_wayland=0

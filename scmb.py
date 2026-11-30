@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCMB-Linux: Star Citizen Mining Buddy for Linux (Wayland and X11) and Windows.
+"""SCMB-Cross: Star Citizen Mining Buddy for Linux (Wayland and X11) and Windows.
 
 Original: Star Citizen Mining Buddy (SCMB) by Steven Blair (Randm978),
 https://github.com/stevenjblair/SCMB. GPL-3.0; this port is GPL-3.0 too.
@@ -18,7 +18,7 @@ import os
 import signal
 import sys
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 
 def pick_backend(args):
@@ -51,7 +51,7 @@ def send_toggle():
 
 def main():
     ap = argparse.ArgumentParser(description="Star Citizen Mining Buddy for Linux (Wayland / X11) and Windows")
-    ap.add_argument("--version", action="version", version=f"SCMB-Linux {VERSION}")
+    ap.add_argument("--version", action="version", version=f"SCMB-Cross {VERSION}")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--x11", action="store_true", help="force the X11 version (Linux)")
     mode.add_argument("--wayland", action="store_true", help="force the Wayland version (Linux)")

@@ -1,4 +1,4 @@
-# SCMB-Linux
+# SCMB-Cross
 
 A port of **[Star Citizen Mining Buddy](https://github.com/stevenjblair/SCMB)** by Steven Blair (Randm978) that runs on **Linux (Wayland and X11) and Windows** from one codebase. All credit for the idea, the OCR approach and the mining signature table goes to him. If it helps you, support him on [Ko-fi](https://ko-fi.com/randm978).
 
@@ -30,20 +30,20 @@ Star Citizen should be in **borderless windowed** mode on every platform.
 sudo dnf install git tesseract tesseract-langpack-eng python3-numpy python3-opencv python3-tkinter
 # Wayland only:
 sudo dnf install gtk4-layer-shell python3-gobject python3-cairo python3-dbus pipewire-gstreamer gstreamer1-plugins-base
-git clone https://github.com/bodyboarder2528/scmb-linux.git ~/scmb-linux
-chmod +x ~/scmb-linux/scmb
+git clone https://github.com/bodyboarder2528/scmb-cross.git ~/scmb-cross
+chmod +x ~/scmb-cross/scmb
 # X11 only: the screen reader (mss) isn't packaged, so put it in a small private environment.
 # The launcher uses it automatically; it still sees the system's OpenCV, NumPy and Tk.
-python3 -m venv --system-site-packages ~/scmb-linux/.venv && ~/scmb-linux/.venv/bin/pip install mss
+python3 -m venv --system-site-packages ~/scmb-cross/.venv && ~/scmb-cross/.venv/bin/pip install mss
 ```
 
 ### Debian / Ubuntu / Mint (X11)
 ```bash
 sudo apt install git tesseract-ocr python3-numpy python3-opencv python3-tk python3-venv
-git clone https://github.com/bodyboarder2528/scmb-linux.git ~/scmb-linux
-chmod +x ~/scmb-linux/scmb
+git clone https://github.com/bodyboarder2528/scmb-cross.git ~/scmb-cross
+chmod +x ~/scmb-cross/scmb
 # the screen reader (mss) isn't packaged, so put it in a small private environment the launcher uses:
-python3 -m venv --system-site-packages ~/scmb-linux/.venv && ~/scmb-linux/.venv/bin/pip install mss
+python3 -m venv --system-site-packages ~/scmb-cross/.venv && ~/scmb-cross/.venv/bin/pip install mss
 ```
 
 ### Windows
@@ -55,7 +55,7 @@ python3 -m venv --system-site-packages ~/scmb-linux/.venv && ~/scmb-linux/.venv/
 Optional on every platform: the original's font. Install **Electrolize** from Google Fonts. Without it, Arial/Sans is used.
 
 ## Run
-- **Linux:** `~/scmb-linux/scmb`
+- **Linux:** `~/scmb-cross/scmb`
 - **Windows:** double-click `scmb.bat` (it keeps a console open so you can see any errors).
 
 1. **Wayland only:** the first time, your desktop asks **which screen to share**. Pick the screen the game is on. It remembers, so you only see this once (`scmb --reset` asks again). On X11 and Windows there's no prompt; it reads your main screen (set `"monitor": 2` in the config for a second screen).
@@ -66,7 +66,7 @@ Optional on every platform: the original's font. Install **Electrolize** from Go
 **Lock** dims the panel and makes it click-through so it can't get in the way.
 - **Windows and X11:** hold **Left Alt** to make it clickable again (the original's trick), then click **Unlock**. On X11 the Unlock button also stays clickable on its own.
 - **Wayland:** apps can't see your keys while the game has focus, so the **Unlock** button stays clickable instead.
-- **Linux, from a key:** `scmb --toggle-lock` locks/unlocks the running panel. In KDE: **System Settings → Keyboard → Shortcuts → Add New → Command or Script**, command `~/scmb-linux/scmb --toggle-lock`, and give it a key.
+- **Linux, from a key:** `scmb --toggle-lock` locks/unlocks the running panel. In KDE: **System Settings → Keyboard → Shortcuts → Add New → Command or Script**, command `~/scmb-cross/scmb --toggle-lock`, and give it a key.
 
 Quit with **Quit** on the panel, or Ctrl+C in the terminal.
 
@@ -81,6 +81,8 @@ Quit with **Quit** on the panel, or Ctrl+C in the terminal.
 | `--version` | Show the version |
 
 Settings are saved in `~/.config/scmb-linux/config.json` (Linux) or `%APPDATA%\scmb\config.json` (Windows). Other settings in there: `"monitor"` (X11/Windows screen number, 1 = main), `"tesseract"` (full path, if it isn't found by itself), `"font"`.
+
+**Coming from `scmb-linux`?** The project was renamed when Windows and X11 support landed. The old link still redirects. Point your copy at the new name with `git -C ~/scmb-linux remote set-url origin https://github.com/bodyboarder2528/scmb-cross.git`, then `git pull`. Your settings stay where they were (`~/.config/scmb-linux/`), so your box layout carries over.
 
 ## Differences from the original
 | Original (Windows) | This port |
