@@ -95,9 +95,19 @@ def find_tesseract(configured):
 _NO_WINDOW = 0x08000000 if IS_WINDOWS else 0
 
 
-def ocr(img_gray, tess, threshold, extra_args):
+def prep(img_gray, threshold):
+    """The image Tesseract actually sees: 3x larger, then black and white at `threshold`."""
     big = cv2.resize(img_gray, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
     _, th = cv2.threshold(big, threshold, 255, cv2.THRESH_BINARY)
+    return th
+
+
+DEBUG_DIR = CONF_DIR / "debug"
+DEBUG_EVERY_S = 5.0
+
+
+def ocr(img_gray, tess, threshold, extra_args):
+    th = prep(img_gray, threshold)
     ok, png = cv2.imencode(".png", th)
     if not ok:
         return ""
@@ -137,11 +147,24 @@ class Engine:
     def stop(self):
         self.running = False
 
+    def dump(self, name, gray, threshold):
+        """--debug: save what a box captured and what Tesseract was given, overwriting each time."""
+        try:
+            DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+            cv2.imwrite(str(DEBUG_DIR / f"{name}-captured.png"), gray)
+            cv2.imwrite(str(DEBUG_DIR / f"{name}-ocr-input.png"), prep(gray, threshold))
+        except Exception as e:  # noqa: BLE001
+            print(f"[debug] couldn't save {name} images: {e}")
+
     def loop(self):
         current, blanks = "", 0
         last_fps, last_fps_t = None, 0.0
+        last_dump = 0.0
+        if self.debug:
+            print(f"[debug] saving box images every {DEBUG_EVERY_S:.0f} s to {DEBUG_DIR}")
         while self.running:
             t0 = time.monotonic()
+            dump_now = self.debug and t0 - last_dump >= DEBUG_EVERY_S
             if self.paused or not self.capture.ready():
                 time.sleep(0.1)
                 continue
@@ -152,6 +175,10 @@ class Engine:
                 name = MINING_DB.get(sig) if len(sig) >= 3 else None
                 if self.debug and raw:
                     print(f"[debug] scanner raw={raw!r} sig={sig} -> {name}")
+                if dump_now:
+                    last_dump = t0
+                    if g is not None:
+                        self.dump("scanner", g, 125)
                 if name:
                     blanks = 0
                     if name != current:
@@ -171,8 +198,13 @@ class Engine:
                 raw = ocr(g, self.tess, 120, []) if g is not None else ""
                 m = FPS_RE.search(raw)
                 whole = m.group(1).rstrip(".").split(".")[0] if m else ""
-                if self.debug and raw:
+                if self.debug and (raw or dump_now):  # a blank read is shown too, once per snapshot
                     print(f"[debug] fps raw={raw!r} -> {whole or '-'}")
+                if dump_now:
+                    if g is not None:
+                        self.dump("fps", g, 120)
+                    else:
+                        print(f"[debug] the FPS box is outside the captured screen: {self.cfg['fps']}")
                 if whole:
                     last_fps, last_fps_t = whole, time.monotonic()
                     self.on_fps(whole)

@@ -18,7 +18,7 @@ import os
 import signal
 import sys
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 
 
 def pick_backend(args):

@@ -76,11 +76,15 @@ Quit with **Quit** on the panel, or Ctrl+C in the terminal.
 | `--x11` / `--wayland` | Linux: force the X11 or Wayland version |
 | `--reset` | Wayland: forget which screen was shared and ask again |
 | `--toggle-lock` | Linux: lock/unlock the running panel |
-| `--debug` | Print what the OCR reads (handy when lining up boxes) |
+| `--debug` | Print what the OCR reads (blank reads too), and every 5 s save each box as an image: what was captured and what the OCR was given (`debug/` next to your settings file) |
 | `--test-image PATH` | Read a screenshot (or a folder of them) instead of the screen |
 | `--version` | Show the version |
 
 Settings are saved in `~/.config/scmb-linux/config.json` (Linux) or `%APPDATA%\scmb\config.json` (Windows). Other settings in there: `"monitor"` (X11/Windows screen number, 1 = main), `"tesseract"` (full path, if it isn't found by itself), `"font"`.
+
+**Server FPS not reading?** Run with `--debug` and open `fps-captured.png` in the debug folder.
+- If the picture doesn't show the "Server FPS" line, the box is in the wrong place, or the game isn't showing that line. Some players read it with `r_displayinfo 2` or `3` rather than `1`.
+- If it does show the line but `fps-ocr-input.png` is blank or a mess, the OCR can't read it: open an issue with both pictures and the `[debug] fps raw=` lines.
 
 **Coming from `scmb-linux`?** The project was renamed when Windows and X11 support landed. The old link still redirects. Point your copy at the new name with `git -C ~/scmb-linux remote set-url origin https://github.com/bodyboarder2528/scmb-cross.git`, then `git pull`. Your settings stay where they were (`~/.config/scmb-linux/`), so your box layout carries over.
 
