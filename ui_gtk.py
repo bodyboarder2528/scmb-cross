@@ -99,6 +99,7 @@ class App(Gtk.Application):
         self.editor = None
         self.locked = False
         self.minimised = False
+        self._ticking = False
         self.font_css = Gtk.CssProvider()
 
     # ---------- startup
@@ -254,12 +255,57 @@ class App(Gtk.Application):
             b.connect("clicked", cb)
             row3.append(b)
 
-        for r in (row1, row2, row3):
+        row4 = Gtk.Box(spacing=6)
+        self.upd_chk = Gtk.CheckButton(label="Check for updates", active=bool(self.cfg.get("update_check")))
+        self.auto_chk = Gtk.CheckButton(label="Install automatically", active=bool(self.cfg.get("auto_update")))
+        self.upd_chk.connect("toggled", self.on_update_ticks)
+        self.auto_chk.connect("toggled", self.on_update_ticks)
+        row4.append(self.upd_chk)
+        row4.append(self.auto_chk)
+        rel = getattr(self.args, "update_available", None)
+        if rel:
+            self.upd_btn = Gtk.Button(label=f"Update to {rel[0]}", hexpand=True, halign=Gtk.Align.END)
+            self.upd_btn.connect("clicked", lambda b: self.do_update(rel))
+            row4.append(self.upd_btn)
+
+        for r in (row1, row2, row3, row4):
             self.body.append(r)
         box.append(self.body)
         self.panel.set_child(box)
         self.set_fps(None)
         self.panel.present()
+
+    def on_update_ticks(self, chk):
+        if self._ticking:
+            return
+        self._ticking = True
+        try:
+            if chk is self.auto_chk and self.auto_chk.get_active():
+                self.upd_chk.set_active(True)   # installing automatically needs the check on
+            if chk is self.upd_chk and not self.upd_chk.get_active():
+                self.auto_chk.set_active(False)
+            self.cfg["update_check"] = self.upd_chk.get_active()
+            self.cfg["auto_update"] = self.auto_chk.get_active()
+            core.save_config(self.cfg)
+        finally:
+            self._ticking = False
+
+    def do_update(self, rel):
+        import updater
+        self.upd_btn.set_label("Updating...")
+        try:
+            updater.install(rel[0], rel[1], self.args.version, self.cfg)
+        except Exception as e:  # noqa: BLE001
+            print(f"[SCMB] Update failed, still on {self.args.version}: {e}", file=sys.stderr)
+            self.upd_btn.set_label("Update failed (see terminal)")
+            return
+        core.save_config(self.cfg)
+        print(f"[SCMB] Updated to {rel[0]}, restarting. `scmb --rollback` puts {self.args.version} back.")
+        if self.engine:
+            self.engine.stop()
+        if self.capture:
+            self.capture.stop()
+        updater.restart()
 
     def draw_light(self, area, cr, w, h):
         cr.set_source_rgb(*self.light_rgb)

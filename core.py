@@ -39,6 +39,11 @@ DEFAULTS = {
     "tesseract": "",          # empty = find it on PATH (or the usual install folder on Windows)
     "monitor": 1,             # X11/Windows: which screen to read (1 = main screen, 2 = second, ...)
     "restore_token": None,    # Wayland: remembers which screen was shared
+    "update_check": False,    # opt-in: look for a newer tagged release on GitHub (at most every 12 h)
+    "auto_update": False,     # opt-in: install it by itself at start, then restart
+    "update_last_check": 0,
+    "update_rollback": None,
+    "update_previous_version": None,
 }
 FPS_RE = re.compile(r"(?:Server\s+FPS:?\s*|FPS:?\s*)([0-9.]+)", re.IGNORECASE)
 STICKY_S = 5.0      # keep the last server FPS on screen this long when the readout is unreadable

@@ -78,7 +78,23 @@ Quit with **Quit** on the panel, or Ctrl+C in the terminal.
 | `--toggle-lock` | Linux: lock/unlock the running panel |
 | `--debug` | Print what the OCR reads (blank reads too), and every 5 s save each box as an image: what was captured and what the OCR was given (`debug/` next to your settings file) |
 | `--test-image PATH` | Read a screenshot (or a folder of them) instead of the screen |
+| `--check-updates` | Say whether a newer release is out |
+| `--update` | Install the newest release now |
+| `--rollback` | Put back the version from before the last update |
 | `--version` | Show the version |
+
+### Updates (off unless you turn them on)
+Two tick boxes on the panel:
+- **Check for updates:** at start (at most every 12 hours) it asks GitHub for the newest release, and shows an **Update to x.y.z** button when there is one.
+- **Install automatically:** installs a new release by itself at start, then restarts.
+
+How it stays safe:
+- Only tagged releases (`v0.2.3` and so on) count; everyday changes to the code never reach you.
+- A git clone fast-forwards to the release tag, and won't touch a copy you've changed yourself.
+- A zip install downloads the release, checks its version and that its code is valid, and backs up your current files to `.backup-<version>/` first.
+- Your settings and `.venv` are never touched, and `scmb --rollback` puts the old version back.
+
+The only network traffic is to GitHub, and only when one of the boxes is ticked.
 
 Settings are saved in `~/.config/scmb-linux/config.json` (Linux) or `%APPDATA%\scmb\config.json` (Windows). Other settings in there: `"monitor"` (X11/Windows screen number, 1 = main), `"tesseract"` (full path, if it isn't found by itself), `"font"`.
 

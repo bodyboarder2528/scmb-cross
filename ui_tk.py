@@ -356,9 +356,47 @@ class App:
                   self.button(row3, "Quit", self.on_quit)):
             b.pack(side="left", expand=True, fill="x", padx=2)
 
+        row4 = tk.Frame(self.body, bg=BG)
+        row4.pack(fill="x", pady=(4, 0))
+        self.upd_var = tk.BooleanVar(value=bool(self.cfg.get("update_check")))
+        self.auto_var = tk.BooleanVar(value=bool(self.cfg.get("auto_update")))
+        for text, var, which in (("Check for updates", self.upd_var, "check"),
+                                 ("Install automatically", self.auto_var, "auto")):
+            tk.Checkbutton(row4, text=text, variable=var, command=lambda w=which: self.on_update_ticks(w), bg=BG, fg=FG,
+                           selectcolor=BTN, activebackground=BG, activeforeground=FG, font=f,
+                           highlightthickness=0, bd=0).pack(side="left", padx=(0, 8))
+        rel = getattr(self.args, "update_available", None)
+        if rel:
+            self.upd_btn = self.button(row4, f"Update to {rel[0]}", lambda: self.do_update(rel), fg="#ffcc00")
+            self.upd_btn.pack(side="right")
+
         self.set_fps(None)
         self.panel.update_idletasks()
         self.api.tool_window(self.panel)
+
+    def on_update_ticks(self, which):
+        if which == "auto" and self.auto_var.get():
+            self.upd_var.set(True)    # installing automatically needs the check on
+        if which == "check" and not self.upd_var.get():
+            self.auto_var.set(False)  # no check, nothing to install
+        self.cfg["update_check"] = bool(self.upd_var.get())
+        self.cfg["auto_update"] = bool(self.auto_var.get())
+        core.save_config(self.cfg)
+
+    def do_update(self, rel):
+        import updater
+        self.upd_btn.configure(text="Updating...")
+        self.root.update_idletasks()
+        try:
+            updater.install(rel[0], rel[1], self.args.version, self.cfg)
+        except Exception as e:  # noqa: BLE001
+            print(f"[SCMB] Update failed, still on {self.args.version}: {e}", file=sys.stderr)
+            self.upd_btn.configure(text="Update failed (see terminal)")
+            return
+        core.save_config(self.cfg)
+        print(f"[SCMB] Updated to {rel[0]}, restarting. `scmb --rollback` puts {self.args.version} back.")
+        self.on_quit()
+        updater.restart()
 
     def set_fps(self, val):
         c = core.fps_colour(val)

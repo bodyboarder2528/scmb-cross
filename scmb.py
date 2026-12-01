@@ -18,7 +18,7 @@ import os
 import signal
 import sys
 
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 
 
 def pick_backend(args):
@@ -49,6 +49,66 @@ def send_toggle():
         return 1
 
 
+def update_command(args):
+    import core
+    import updater
+    cfg = core.load_config()
+    if args.rollback:
+        print(updater.rollback(cfg))
+        core.save_config(cfg)
+        return 0
+    try:
+        rel = updater.newer_than(VERSION)
+    except Exception as e:  # noqa: BLE001
+        print(f"Couldn't reach GitHub to check for updates: {e}", file=sys.stderr)
+        return 1
+    if not rel:
+        print(f"You're up to date ({VERSION}).")
+        return 0
+    if args.check_updates:
+        print(f"Version {rel[0]} is out (you have {VERSION}). Run with --update to install it.")
+        return 0
+    try:
+        updater.install(rel[0], rel[1], VERSION, cfg)
+    except Exception as e:  # noqa: BLE001
+        print(f"Update failed, still on {VERSION}: {e}", file=sys.stderr)
+        return 1
+    core.save_config(cfg)
+    print(f"Updated to {rel[0]}. `--rollback` puts {VERSION} back.")
+    return 0
+
+
+def startup_update_check(args):
+    """Opt-in only. Returns (version, tag) of a newer release for the panel, or None.
+    With auto_update on, installs it and restarts instead of returning."""
+    import time
+    import core
+    import updater
+    cfg = core.load_config()
+    if args.test_image or not cfg.get("update_check") or not updater.due(cfg):
+        return None
+    cfg["update_last_check"] = time.time()
+    try:
+        rel = updater.newer_than(VERSION)
+    except Exception as e:  # noqa: BLE001
+        print(f"[SCMB] Update check skipped (couldn't reach GitHub: {e})")
+        core.save_config(cfg)
+        return None
+    if rel and cfg.get("auto_update"):
+        print(f"[SCMB] Installing {rel[0]} (automatic updates are on)...")
+        try:
+            updater.install(rel[0], rel[1], VERSION, cfg)
+            core.save_config(cfg)
+            print(f"[SCMB] Updated to {rel[0]}, restarting. `scmb --rollback` puts {VERSION} back.")
+            updater.restart()
+        except Exception as e:  # noqa: BLE001
+            print(f"[SCMB] Automatic update failed, carrying on with {VERSION}: {e}", file=sys.stderr)
+    core.save_config(cfg)
+    if rel:
+        print(f"[SCMB] Version {rel[0]} is out (you have {VERSION}).")
+    return rel
+
+
 def main():
     ap = argparse.ArgumentParser(description="Star Citizen Mining Buddy for Linux (Wayland / X11) and Windows")
     ap.add_argument("--version", action="version", version=f"SCMB-Cross {VERSION}")
@@ -59,6 +119,9 @@ def main():
     ap.add_argument("--reset", action="store_true", help="Wayland: forget which screen was shared and ask again")
     ap.add_argument("--test-image", metavar="PATH", help="read a screenshot (or folder of them) instead of the screen")
     ap.add_argument("--debug", action="store_true", help="print what the OCR reads")
+    ap.add_argument("--check-updates", action="store_true", help="say whether a newer release is out, then exit")
+    ap.add_argument("--update", action="store_true", help="install the newest release now, then exit")
+    ap.add_argument("--rollback", action="store_true", help="put back the version from before the last update")
     args = ap.parse_args()
     try:
         sys.stdout.reconfigure(line_buffering=True)  # messages show up straight away, even in a log
@@ -66,6 +129,10 @@ def main():
         pass
     if args.toggle_lock:
         return send_toggle()
+    if args.check_updates or args.update or args.rollback:
+        return update_command(args)
+    args.version = VERSION
+    args.update_available = startup_update_check(args)
 
     backend = pick_backend(args)
     if backend is None:
