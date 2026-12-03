@@ -3,7 +3,7 @@
 Newest first. Only tagged versions (`vX.Y.Z`) reach the update check.
 
 ## 0.2.4 (03-12-2026)
-- **The rock type no longer flashes on and off.** It now stays on screen for at least 2 seconds after the last good read, so a frame or two the OCR can't read doesn't blank it. A new rock still replaces it straight away. Change the time with `"ore_hold_s"` in the settings file (default `2.0`). Asked for by Rodson.
+- **The rock type no longer flashes on and off.** It now stays on screen for at least 2 seconds after the last good read, so a frame or two the OCR can't read doesn't blank it. A new rock still replaces it straight away. Change the time with `"ore_hold_s"` in the settings file (default `2.0`). Asked for by a tester.
 - Patch notes added (this file), and the updater now installs them with the program.
 
 ## 0.2.3 (01-12-2026)
@@ -29,11 +29,11 @@ Newest first. Only tagged versions (`vX.Y.Z`) reach the update check.
 - README: install and run steps for all three.
 
 ## 0.1.2 (30-11-2026)
-- **Fixed: Lock locked everything, the Lock button too,** so there was no way back without force-closing. The button now stays clickable and turns into Unlock. Reported by Rodson.
+- **Fixed: Lock locked everything, the Lock button too,** so there was no way back without force-closing. The button now stays clickable and turns into Unlock. Reported by a tester.
 
 ## 0.1.1 (30-11-2026)
 - Boxes that would sit off your screen (the defaults are set for 2560 wide) are pulled back on at start, so you can always drag them into place.
-- New **Server FPS** tick box on the panel to switch the FPS readout off. Asked for by Rodson.
+- New **Server FPS** tick box on the panel to switch the FPS readout off. Asked for by a tester.
 - First version on GitHub.
 
 ## 0.1 (30-11-2026)

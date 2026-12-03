@@ -72,7 +72,7 @@ def save_config(cfg):
 
 def fit_to_screen(cfg, mw, mh):
     """Pull any box that's off this screen back onto it. The defaults are for 2560x1440, so on a
-    1920x1080 screen the FPS box started off the right edge and couldn't be dragged (Rodson, 30-11)."""
+    1920x1080 screen the FPS box started off the right edge and couldn't be dragged (tester, 30-11)."""
     for k in BOX_KEYS:
         b = cfg[k]
         w, h = b.get("w", 200), b.get("h", 40)
@@ -192,7 +192,7 @@ class Engine:
                         self.on_ore(name)
                 else:
                     blanks += 1
-                    # Rodson, 03-12-2026: the rock type flashed on and off between reads, so hold it on screen.
+                    # Tester, 03-12-2026: the rock type flashed on and off between reads, so hold it on screen.
                     held = time.monotonic() - last_ore_t < float(self.cfg.get("ore_hold_s", 2.0))
                     if blanks >= BLANK_FRAMES and current and not held:
                         current = ""
