@@ -7,8 +7,10 @@ A port of **[Star Citizen Mining Buddy](https://github.com/stevenjblair/SCMB)** 
 Like the original, it never touches the game: it reads pixels from your screen (the same way screen sharing does), runs OCR on them, and draws text in a see-through window on top.
 
 ## What it does
-- Reads the scanning signature on your HUD and shows what the rock is (e.g. `IRON x 3`) next to it.
+- Reads the scanning signature on your HUD and shows what the rock is (e.g. `IRON x 3`) next to it. It stays up for 2 seconds after the last good read, so it doesn't flash.
 - Shows server FPS with a traffic light (green 20+, yellow 10-19, red under 10). Needs `r_displayinfo 1` in the game console; the panel has a button that copies it. Don't want it? Untick **Server FPS** on the panel.
+
+What's new in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Which version runs
 It picks by itself when it starts:
@@ -96,7 +98,7 @@ How it stays safe:
 
 The only network traffic is to GitHub, and only when one of the boxes is ticked.
 
-Settings are saved in `~/.config/scmb-linux/config.json` (Linux) or `%APPDATA%\scmb\config.json` (Windows). Other settings in there: `"monitor"` (X11/Windows screen number, 1 = main), `"tesseract"` (full path, if it isn't found by itself), `"font"`.
+Settings are saved in `~/.config/scmb-linux/config.json` (Linux) or `%APPDATA%\scmb\config.json` (Windows). Other settings in there: `"ore_hold_s"` (seconds the rock type stays up after the last good read, default `2.0`), `"monitor"` (X11/Windows screen number, 1 = main), `"tesseract"` (full path, if it isn't found by itself), `"font"`.
 
 **Server FPS not reading?** Run with `--debug` and open `fps-captured.png` in the debug folder.
 - If the picture doesn't show the "Server FPS" line, the box is in the wrong place, or the game isn't showing that line. Some players read it with `r_displayinfo 2` or `3` rather than `1`.

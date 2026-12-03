@@ -35,6 +35,7 @@ DEFAULTS = {
     "panel": {"x": 807, "y": 929},
     "font_size": 14,
     "fps_enabled": True,
+    "ore_hold_s": 2.0,        # keep the rock type on screen at least this long after the last good read
     "font": "Electrolize",
     "tesseract": "",          # empty = find it on PATH (or the usual install folder on Windows)
     "monitor": 1,             # X11/Windows: which screen to read (1 = main screen, 2 = second, ...)
@@ -47,7 +48,7 @@ DEFAULTS = {
 }
 FPS_RE = re.compile(r"(?:Server\s+FPS:?\s*|FPS:?\s*)([0-9.]+)", re.IGNORECASE)
 STICKY_S = 5.0      # keep the last server FPS on screen this long when the readout is unreadable
-BLANK_FRAMES = 4    # clear the ore text after this many frames with no match
+BLANK_FRAMES = 4    # clear the ore text after this many frames with no match (and ore_hold_s has passed)
 LOOP_S = 0.04
 BOX_KEYS = ("scanner", "output", "fps", "panel")
 
@@ -162,7 +163,7 @@ class Engine:
             print(f"[debug] couldn't save {name} images: {e}")
 
     def loop(self):
-        current, blanks = "", 0
+        current, blanks, last_ore_t = "", 0, 0.0
         last_fps, last_fps_t = None, 0.0
         last_dump = 0.0
         if self.debug:
@@ -185,13 +186,15 @@ class Engine:
                     if g is not None:
                         self.dump("scanner", g, 125)
                 if name:
-                    blanks = 0
+                    blanks, last_ore_t = 0, time.monotonic()
                     if name != current:
                         current = name
                         self.on_ore(name)
                 else:
                     blanks += 1
-                    if blanks >= BLANK_FRAMES and current:
+                    # Rodson, 03-12-2026: the rock type flashed on and off between reads, so hold it on screen.
+                    held = time.monotonic() - last_ore_t < float(self.cfg.get("ore_hold_s", 2.0))
+                    if blanks >= BLANK_FRAMES and current and not held:
                         current = ""
                         self.on_ore("")
 

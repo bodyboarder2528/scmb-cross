@@ -28,7 +28,7 @@ TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 CHECK_EVERY_S = 12 * 3600
 # the only files an update may write (a zip containing anything else outside this list is ignored)
 PROGRAM_FILES = ("scmb", "scmb.bat", "scmb.py", "core.py", "capture.py", "ui_gtk.py", "ui_tk.py",
-                 "updater.py", "signatures.py", "README.md", "LICENSE")
+                 "updater.py", "signatures.py", "README.md", "LICENSE", "CHANGELOG.md")
 EXECUTABLE = {"scmb", "scmb.py"}
 UA = {"User-Agent": "scmb-cross-update-check", "Accept": "application/vnd.github+json"}
 _NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
